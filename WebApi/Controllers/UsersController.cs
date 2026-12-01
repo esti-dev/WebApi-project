@@ -2,6 +2,8 @@
 using Services;
 using System.Text.Json;
 using Entities;
+using DTOs;
+using AutoMapper;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -12,36 +14,31 @@ namespace WebApi.Controllers
 
     public class UsersController : ControllerBase
     {
-        PasswordsController passwordsController;
+        //PasswordsController passwordsController;
         private IUsersService userService;
         IConfiguration configuration;
         ILogger<UsersController> logger;
-        static IPasswordsService passwordService;
-        public UsersController(IUsersService userService, IConfiguration configuration, ILogger<UsersController> logger)
+        IMapper mapper;
+        static IPasswordsService passwordsService;
+        public UsersController(IUsersService userService, IConfiguration configuration, ILogger<UsersController> logger, IMapper mapper)
         {
             this.userService = userService;
             this.configuration = configuration;
             this.logger = logger;
-            passwordService = new PasswordsService();
-            this.passwordsController = new PasswordsController(passwordService, configuration);
+            passwordsService = new PasswordsService();
+            this.mapper = mapper;
+            //this.passwordsController = new PasswordsController(passwordsService, configuration);
 
-        }
-
-        // GET: api/<UsersController>
-        [HttpGet]
-        public async Task<IEnumerable<User>> Get()
-        {
-            return await userService.Get();
         }
 
         // GET api/<UsersController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<User>> Get(int id)
+        public async Task<ActionResult<ToUserDTO>> Get(int id)
         {
             User user = await userService.GetById(id);
             if (user != null)
             {
-                return user;
+                return mapper.Map<ToUserDTO>(user);
             }
             return NoContent();
             
@@ -49,9 +46,9 @@ namespace WebApi.Controllers
         
         // POST api/<UsersController>
         [HttpPost]
-        public async Task<ActionResult<User>> Post([FromBody] User user)
+        public async Task<ActionResult<ToUserDTO>> Post([FromBody] FromUserDTO userDto)
         {
-            int passwordStrength = (passwordsController.Post(user.Password).Value);
+            int passwordStrength = (passwordsService.Post(userDto.Password));
 
             if (passwordStrength < int.Parse(configuration["passwordStrength"]))
             {
@@ -59,8 +56,8 @@ namespace WebApi.Controllers
             }
             try
             {
-                user = await userService.Post(user);
-                return CreatedAtAction(nameof(Get), new { Id = user.Id }, user);
+                User user = await userService.Post(mapper.Map<User>(userDto));
+                return CreatedAtAction(nameof(Get), new { Id = user.Id }, mapper.Map<ToUserDTO>(user));
             }
             catch (Exception ex)
             {
@@ -70,13 +67,13 @@ namespace WebApi.Controllers
 
 
         [HttpPost("login")]
-        public async Task<ActionResult<User>> Login([FromBody] LoginUser loginUser)
+        public async Task<ActionResult<ToUserDTO>> Login([FromBody] LoginUser loginUser)
         {
-            
-           if(await userService.Login(loginUser)!= null)
+            User user = await userService.Login(loginUser);
+           if (user!= null)
            {
-               logger.LogInformation("user sucssesfuly log in");
-               return Ok(await userService.Login(loginUser));
+               logger.LogInformation($"user {user.Id} sucssesfuly log in");
+               return Ok(mapper.Map<ToUserDTO>(user));
            } 
            return NoContent();
         }
@@ -85,23 +82,18 @@ namespace WebApi.Controllers
 
         // PUT api/<UsersController>/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> Put(int id, [FromBody] User userToUpdate)
+        public async Task<IActionResult> Put(int id, [FromBody] FromUserDTO userToUpdateDto)
         {
 
-            int passwordStrength = (passwordsController.Post(userToUpdate.Password).Value);
+            int passwordStrength = (passwordsService.Post(userToUpdateDto.Password));
 
             if (passwordStrength < int.Parse(configuration["passwordStrength"]))
             {
                 return BadRequest("not a strong password");
             }
+            User userToUpdate = mapper.Map<User>(userToUpdateDto);
             await userService.Put(id, userToUpdate);
             return Ok();
-        }
-
-        // DELETE api/<UsersController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
         }
     }
 }

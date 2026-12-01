@@ -749,9 +749,7 @@ C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\ne
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\scopedcss\bundle\WebApi.styles.css
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\7tluppyqjb-{0}-haf7lvbw8z-haf7lvbw8z.gz
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\rn9dbvcspw-{0}-55om5ufh95-55om5ufh95.gz
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\t53qa6arev-{0}-jjg1dlzncu-jjg1dlzncu.gz
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\zi27k0hpas-{0}-3iyc450o63-3iyc450o63.gz
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\staticwebassets.build.json
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\staticwebassets.build.json.cache
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\staticwebassets.development.json
@@ -764,3 +762,9 @@ C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\ne
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\WebApi.pdb
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\WebApi.genruntimeconfig.cache
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\ref\WebApi.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\bin\Debug\net10.0\AutoMapper.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\bin\Debug\net10.0\AutoMapper.Extensions.Microsoft.DependencyInjection.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\bin\Debug\net10.0\DTOs.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\bin\Debug\net10.0\DTOs.pdb
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\zi27k0hpas-{0}-r6u287ivwg-r6u287ivwg.gz
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\rn9dbvcspw-{0}-ej6p0ytt5q-ej6p0ytt5q.gz

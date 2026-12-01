@@ -19,6 +19,7 @@ builder.Services.AddTransient<IOrdersRepository, OrdersRepository>();
 builder.Services.AddTransient<IOrdersService, OrdersService>();
 builder.Services.AddOpenApi();
 builder.Host.UseNLog();
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 builder.Services.AddDbContext<storeDBContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("myConnectionString")),ServiceLifetime.Transient);
 

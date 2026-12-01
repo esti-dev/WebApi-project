@@ -14,11 +14,7 @@ namespace Repository
         {
             this.storeDBContext = storeDBContext;
         }
-        public async Task<IEnumerable<User>> Get()
-        {
-            return await storeDBContext.Users.ToListAsync();
-        }
-
+  
         public async Task<User> GetById(int id)
         {
             return await storeDBContext.Users.FindAsync(id);
@@ -31,9 +27,9 @@ namespace Repository
             return user;
         }
 
-        public async Task<bool> IsEmailExist(string email)
+        public async Task<bool> IsEmailExist(string email, int id=0)
         {
-            return await storeDBContext.Users.AnyAsync(user => user.Email == email);
+            return await storeDBContext.Users.AnyAsync(user => user.Email == email && user.Id!=id);
         }
 
         public async Task<User> Login(LoginUser loginUser)

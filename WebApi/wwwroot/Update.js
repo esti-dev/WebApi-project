@@ -29,8 +29,10 @@ const update = async () => {
         });
         if (response.ok)
             alert("user wes successfully updated");
-        else
-            throw ("try again");
+        else {
+            const e = await response.text();
+            throw (e);
+        }
     }
 
     catch (e) {

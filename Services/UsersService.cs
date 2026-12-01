@@ -12,10 +12,6 @@ namespace Services
             this.userRepository = userRepository;
         }
 
-        public async Task<IEnumerable<User>> Get()
-        {
-            return await userRepository.Get();
-        }
         public async  Task<User> GetById(int id)
         {
             return await userRepository.GetById(id);
@@ -35,6 +31,11 @@ namespace Services
         }
         public async Task Put(int id, User userToUpdate)
         {
+            bool emailExist = await userRepository.IsEmailExist(userToUpdate.Email, id);
+            if (emailExist)
+            {
+                throw new Exception("Email already exist");
+            }
             await userRepository.Put(id, userToUpdate);
         }
     }
