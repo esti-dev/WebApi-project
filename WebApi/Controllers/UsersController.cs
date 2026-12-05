@@ -67,9 +67,9 @@ namespace WebApi.Controllers
 
 
         [HttpPost("login")]
-        public async Task<ActionResult<ToUserDTO>> Login([FromBody] LoginUser loginUser)
+        public async Task<ActionResult<ToUserDTO>> Login([FromBody] LoginUserDTO loginUserDTO)
         {
-            User user = await userService.Login(loginUser);
+            User user = await userService.Login(mapper.Map<LoginUser>(loginUserDTO));
            if (user!= null)
            {
                logger.LogInformation($"user {user.Id} sucssesfuly log in");

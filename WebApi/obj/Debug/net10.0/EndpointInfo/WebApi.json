@@ -485,17 +485,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginUser"
+                "$ref": "#/components/schemas/LoginUserDTO"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginUser"
+                "$ref": "#/components/schemas/LoginUserDTO"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginUser"
+                "$ref": "#/components/schemas/LoginUserDTO"
               }
             }
           },
@@ -633,7 +633,7 @@
           }
         }
       },
-      "LoginUser": {
+      "LoginUserDTO": {
         "required": [
           "email",
           "password"
@@ -683,7 +683,7 @@
       },
       "ToOrderDTO": {
         "required": [
-          "orderId",
+          "id",
           "date",
           "orderSum",
           "userId",
@@ -691,7 +691,7 @@
         ],
         "type": "object",
         "properties": {
-          "orderId": {
+          "id": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "integer",

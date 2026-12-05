@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "dab": {
+      "type": "stdio",
+      "command": "C:\\Users\\User\\.dotnet\\tools\\dab.cmd",
+      "args": [
+        "start",
+        "--mcp-stdio",
+        "role:anonymous",
+        "--config",
+        "dab-config.json",
+        "--LogLevel",
+        "error"
+      ]
+    }
+  }
+}

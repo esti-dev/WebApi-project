@@ -1,7 +1,8 @@
-﻿using System;
+﻿using Entities;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using Entities;
 
 namespace Repository
 {
@@ -19,6 +20,7 @@ namespace Repository
         public async Task<Order> Post(Order order)
         {
             await context.Orders.AddAsync(order);
+            await context.Orders.Include(o => o.OrderItems).ThenInclude(oi => oi.Product).FirstOrDefaultAsync();
             await context.SaveChangesAsync();
             return order;
         }

@@ -10,4 +10,3 @@ C:\Users\User\Desktop\API\firstProject\web-api-first-project\DTOs\obj\Debug\net1
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\DTOs\obj\Debug\net10.0\refint\DTOs.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\DTOs\obj\Debug\net10.0\DTOs.pdb
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\DTOs\obj\Debug\net10.0\ref\DTOs.dll
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\DTOs\obj\Debug\net10.0\DTOs.csproj.Up2Date

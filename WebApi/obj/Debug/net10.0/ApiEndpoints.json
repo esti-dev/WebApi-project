@@ -251,8 +251,8 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "loginUser",
-        "Type": "Entities.LoginUser",
+        "Name": "loginUserDTO",
+        "Type": "DTOs.LoginUserDTO",
         "IsRequired": true
       }
     ],

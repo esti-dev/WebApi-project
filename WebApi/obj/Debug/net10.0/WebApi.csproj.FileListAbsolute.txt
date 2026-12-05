@@ -755,7 +755,6 @@ C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\ne
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\staticwebassets.development.json
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\staticwebassets.build.endpoints.json
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\swae.build.ex.cache
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\WebApi.csproj.Up2Date
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\WebApi.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\refint\WebApi.dll

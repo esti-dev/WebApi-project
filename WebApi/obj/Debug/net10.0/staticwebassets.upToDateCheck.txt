@@ -1,8 +1,0 @@
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\wwwroot\Home.html
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\wwwroot\Home.js
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\wwwroot\Update.html
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\wwwroot\Update.js
-wwwroot\Home.html
-wwwroot\Home.js
-wwwroot\Update.html
-wwwroot\Update.js
