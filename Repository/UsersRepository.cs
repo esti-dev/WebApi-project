@@ -34,7 +34,11 @@ namespace Repository
 
         public async Task<User> Login(LoginUser loginUser)
         {
-            return await storeDBContext.Users.Where(user => user.Email == loginUser.Email && user.Password == loginUser.Password).FirstOrDefaultAsync();
+            // SQL Server compares text without case, so the password is compared here, in C#, where case matters.
+            User? user = await storeDBContext.Users.FirstOrDefaultAsync(user => user.Email == loginUser.Email);
+            return user != null && string.Equals(user.Password, loginUser.Password, StringComparison.Ordinal)
+                ? user
+                : null;
         }
 
         public async Task Put(int id, User userToUpdate)

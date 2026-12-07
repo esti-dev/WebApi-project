@@ -14,21 +14,19 @@ namespace WebApi.Controllers
 
     public class UsersController : ControllerBase
     {
-        //PasswordsController passwordsController;
-        private IUsersService userService;
-        IConfiguration configuration;
-        ILogger<UsersController> logger;
-        IMapper mapper;
-        static IPasswordsService passwordsService;
-        public UsersController(IUsersService userService, IConfiguration configuration, ILogger<UsersController> logger, IMapper mapper)
+        private readonly IUsersService userService;
+        private readonly IConfiguration configuration;
+        private readonly ILogger<UsersController> logger;
+        private readonly IMapper mapper;
+        private readonly IPasswordsService passwordsService;
+
+        public UsersController(IUsersService userService, IConfiguration configuration, ILogger<UsersController> logger, IMapper mapper, IPasswordsService passwordsService)
         {
             this.userService = userService;
             this.configuration = configuration;
             this.logger = logger;
-            passwordsService = new PasswordsService();
+            this.passwordsService = passwordsService;
             this.mapper = mapper;
-            //this.passwordsController = new PasswordsController(passwordsService, configuration);
-
         }
 
         // GET api/<UsersController>/5
@@ -59,7 +57,7 @@ namespace WebApi.Controllers
                 User user = await userService.Post(mapper.Map<User>(userDto));
                 return CreatedAtAction(nameof(Get), new { Id = user.Id }, mapper.Map<ToUserDTO>(user));
             }
-            catch (Exception ex)
+            catch (EmailAlreadyExistsException ex)
             {
                 return BadRequest(ex.Message);
             }
@@ -91,9 +89,16 @@ namespace WebApi.Controllers
             {
                 return BadRequest("not a strong password");
             }
-            User userToUpdate = mapper.Map<User>(userToUpdateDto);
-            await userService.Put(id, userToUpdate);
-            return Ok();
+            try
+            {
+                User userToUpdate = mapper.Map<User>(userToUpdateDto);
+                await userService.Put(id, userToUpdate);
+                return Ok();
+            }
+            catch (EmailAlreadyExistsException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
     }
 }

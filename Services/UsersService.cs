@@ -21,7 +21,7 @@ namespace Services
             bool emailExist = await userRepository.IsEmailExist(user.Email);
             if(emailExist)
             {
-                throw new Exception("Email already exist");
+                throw new EmailAlreadyExistsException();
             }
             return await userRepository.Post(user);
         }
@@ -34,7 +34,7 @@ namespace Services
             bool emailExist = await userRepository.IsEmailExist(userToUpdate.Email, id);
             if (emailExist)
             {
-                throw new Exception("Email already exist");
+                throw new EmailAlreadyExistsException();
             }
             await userRepository.Put(id, userToUpdate);
         }
