@@ -13,6 +13,7 @@ namespace Repository
         {
                 this.dbContext = storeDBContext;
         }
+        //The assignment asks for a product search that pages with Skip and Take and returns the total count with CountAsync: right now it returns every matching product and no total
         public async Task<IEnumerable<Product>> Get(string? name, int? maxPrice, int? minPrice, string? desc ,int?[] categoryIds)
         {
              return await dbContext.Products.Where(product =>

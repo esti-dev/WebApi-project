@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Repository;
 
+//In C#, types are written in PascalCase: StoreDbContext (and the file name should follow)
 public partial class storeDBContext : DbContext
 {
     public storeDBContext()
