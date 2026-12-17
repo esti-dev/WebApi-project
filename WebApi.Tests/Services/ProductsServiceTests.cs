@@ -7,71 +7,99 @@ namespace WebApi.Tests.Services
 {
     public class ProductsServiceTests
     {
-        private const int ProductId = 1;
+        private const int ChairId = 1;
+        private const int NonExistingProductId = 99;
+        private const int FurnitureCategoryId = 1;
+        private const string Name = "Cha";
+        private const string Description = "Wooden";
+        private const int MaxPrice = 200;
+        private const int MinPrice = 50;
 
-        private readonly Mock<IProductsRepository> productsRepositoryMock = new();
-        private readonly ProductsService service;
-
-        public ProductsServiceTests()
+        private static Product CreateChair() => new()
         {
-            service = new ProductsService(productsRepositoryMock.Object);
-        }
+            Id = ChairId,
+            ProductName = "Chair",
+            Description = "Wooden chair",
+            Price = 100,
+            CategoryId = FurnitureCategoryId,
+            Category = new Category { Id = FurnitureCategoryId, CategoryName = "Furniture" }
+        };
 
-        // ---------- Get ----------
+        // Get
 
         [Fact]
-        public async Task Get_WithFilters_PassesFiltersToRepository()
+        public async Task Get_AllFilters_PassesEachFilterToRepositoryAndReturnsProducts()
         {
-            const string name = "shirt";
-            const int maxPrice = 200;
-            const int minPrice = 50;
-            const string description = "Tshirt";
-            int?[] categoryIds = [2, 5];
-            productsRepositoryMock
-                .Setup(repository => repository.Get(name, maxPrice, minPrice, description, categoryIds))
-                .ReturnsAsync(new List<Product>());
+            // Arrange: every filter has a different value, so a swapped parameter (e.g. min and max) would not match
+            int?[] categoryIds = [FurnitureCategoryId];
+            var products = new List<Product> { CreateChair() };
 
-            await service.Get(name, maxPrice, minPrice, description, categoryIds);
-
-            productsRepositoryMock.Verify(repository =>
-                repository.Get(name, maxPrice, minPrice, description, categoryIds), Times.Once);
-        }
-
-        [Fact]
-        public async Task Get_ProductsExist_ReturnsProductsFromRepository()
-        {
-            List<Product> products = [CreateProduct(1), CreateProduct(2)];
-            productsRepositoryMock
-                .Setup(repository => repository.Get(
-                    It.IsAny<string?>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string?>(), It.IsAny<int?[]>()))
+            var mockProductsRepository = new Mock<IProductsRepository>();
+            mockProductsRepository
+                .Setup(x => x.Get(Name, MaxPrice, MinPrice, Description, categoryIds))
                 .ReturnsAsync(products);
 
-            IEnumerable<Product> result = await service.Get(null, null, null, null, []);
+            var productsService = new ProductsService(mockProductsRepository.Object);
 
-            Assert.Same(products, result);
+            // Act
+            var result = await productsService.Get(name: Name, maxPrice: MaxPrice, minPrice: MinPrice, desc: Description, categoryIds: categoryIds);
+
+            // Assert
+            Assert.Equal(products, result);
         }
-
-        // ---------- GetById ----------
 
         [Fact]
-        public async Task GetById_ProductExists_ReturnsProduct()
+        public async Task Get_NoMatchingProducts_ReturnsEmptyList()
         {
-            Product product = CreateProduct(ProductId);
-            productsRepositoryMock.Setup(repository => repository.GetById(ProductId)).ReturnsAsync(product);
+            // Arrange
+            var mockProductsRepository = new Mock<IProductsRepository>();
+            mockProductsRepository
+                .Setup(x => x.Get(It.IsAny<string?>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string?>(), It.IsAny<int?[]>()))
+                .ReturnsAsync(new List<Product>());
 
-            Product result = await service.GetById(ProductId);
+            var productsService = new ProductsService(mockProductsRepository.Object);
 
-            Assert.Same(product, result);
+            // Act
+            var result = await productsService.Get(name: "Sofa", maxPrice: null, minPrice: null, desc: null, categoryIds: []);
+
+            // Assert
+            Assert.Empty(result);
         }
 
-        // ---------- helpers ----------
+        // GetById
 
-        private static Product CreateProduct(int id) => new()
+        [Fact]
+        public async Task GetById_ExistingId_ReturnsProduct()
         {
-            Id = id,
-            ProductName = "sport shirt",
-            Price = 100m,
-            CategoryId = 2
-        };
+            // Arrange
+            var product = CreateChair();
+
+            var mockProductsRepository = new Mock<IProductsRepository>();
+            mockProductsRepository.Setup(x => x.GetById(ChairId)).ReturnsAsync(product);
+
+            var productsService = new ProductsService(mockProductsRepository.Object);
+
+            // Act
+            var result = await productsService.GetById(ChairId);
+
+            // Assert
+            Assert.Equal(product, result);
+        }
+
+        [Fact]
+        public async Task GetById_NonExistingId_ReturnsNull()
+        {
+            // Arrange
+            var mockProductsRepository = new Mock<IProductsRepository>();
+            mockProductsRepository.Setup(x => x.GetById(NonExistingProductId)).ReturnsAsync((Product)null!);
+
+            var productsService = new ProductsService(mockProductsRepository.Object);
+
+            // Act
+            var result = await productsService.GetById(NonExistingProductId);
+
+            // Assert
+            Assert.Null(result);
+        }
     }
 }

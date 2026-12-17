@@ -11,9 +11,10 @@ Help the user write effective unit tests with xUnit, covering both standard and 
 
 1. **Read the class under test** and the interfaces it depends on, so the tests describe what the code really does.
 2. **Plan the test cases and show them to the user before writing any file.** The user wants to review tests first. List each test name with one line on what it checks, or show the full test class if it is short. Wait for approval or changes.
-3. **Don't change production code on your own.** If a class can't be tested as is (for example, it creates a dependency with `new` or keeps it in a `static` field), explain the problem, propose the smallest fix and wait for approval.
-4. **Write the tests, then run them** with `dotnet test` and fix failing tests. If a test fails because the production code has a bug, report the bug instead of changing the test to match it.
-5. **Summarize**: the tests added, what each covers, and the test results.
+3. **Before changing, overwriting or deleting an existing test file, explain the change first** (which tests, what changes and why) in a message, then make the edit. The `protect-tests.sh` hook makes Claude Code ask the user to approve every such change.
+4. **Don't change production code on your own.** If a class can't be tested as is (for example, it creates a dependency with `new` or keeps it in a `static` field), explain the problem, propose the smallest fix and wait for approval.
+5. **Write the tests, then run them** with `dotnet test` and fix failing tests. If a test fails because the production code has a bug, report the bug instead of changing the test to match it.
+6. **Summarize**: the tests added, what each covers, and the test results.
 
 ## Project setup
 

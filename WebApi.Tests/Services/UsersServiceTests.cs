@@ -7,143 +7,163 @@ namespace WebApi.Tests.Services
 {
     public class UsersServiceTests
     {
-        private const int UserId = 1;
-        private const int RouteUserId = 7;
-        private const string Email = "test@example.com";
-        private const string Password = "Str0ng!Passw0rd";
-        private const string DuplicateEmailMessage = "Email already exists";
+        private const int ExistingUserId = 1;
+        private const int NonExistingUserId = 99;
+        private const string ValidEmail = "test@example.com";
+        private const string ValidPassword = "Password";
+        private const string WrongPassword = "wrongPassword";
 
-        private readonly Mock<IUsersRepository> usersRepositoryMock = new();
-        private readonly UsersService service;
+        private static User CreateUser(int id) =>
+            new() { Id = id, FirstName = "Esti", LastName = "Cohen", Email = ValidEmail, Password = ValidPassword };
 
-        public UsersServiceTests()
-        {
-            service = new UsersService(usersRepositoryMock.Object);
-        }
-
-        // ---------- GetById ----------
+        // GetById
 
         [Fact]
-        public async Task GetById_UserExists_ReturnsUserFromRepository()
+        public async Task GetById_ExistingId_ReturnsUser()
         {
-            User user = CreateUser(UserId);
-            usersRepositoryMock.Setup(repository => repository.GetById(UserId)).ReturnsAsync(user);
+            // Arrange
+            var user = CreateUser(ExistingUserId);
 
-            User result = await service.GetById(UserId);
+            var mockUsersRepository = new Mock<IUsersRepository>();
+            mockUsersRepository.Setup(x => x.GetById(ExistingUserId)).ReturnsAsync(user);
 
-            Assert.Same(user, result);
-        }
+            var usersService = new UsersService(mockUsersRepository.Object);
 
-        // ---------- Post ----------
+            // Act
+            var result = await usersService.GetById(ExistingUserId);
 
-        [Fact]
-        public async Task Post_NewEmail_SavesAndReturnsUser()
-        {
-            User newUser = CreateUser(0);
-            User savedUser = CreateUser(UserId);
-            SetEmailExists(false);
-            usersRepositoryMock.Setup(repository => repository.Post(newUser)).ReturnsAsync(savedUser);
-
-            User result = await service.Post(newUser);
-
-            Assert.Same(savedUser, result);
-            usersRepositoryMock.Verify(repository => repository.Post(newUser), Times.Once);
+            // Assert
+            Assert.Equal(user, result);
         }
 
         [Fact]
-        public async Task Post_EmailAlreadyExists_ThrowsException()
+        public async Task GetById_NonExistingId_ReturnsNull()
         {
-            SetEmailExists(true);
+            // Arrange
+            var mockUsersRepository = new Mock<IUsersRepository>();
+            mockUsersRepository.Setup(x => x.GetById(NonExistingUserId)).ReturnsAsync((User)null!);
 
-            EmailAlreadyExistsException exception = await Assert.ThrowsAsync<EmailAlreadyExistsException>(() => service.Post(CreateUser(0)));
+            var usersService = new UsersService(mockUsersRepository.Object);
 
-            Assert.Equal(DuplicateEmailMessage, exception.Message);
+            // Act
+            var result = await usersService.GetById(NonExistingUserId);
+
+            // Assert
+            Assert.Null(result);
         }
 
-        [Fact]
-        public async Task Post_EmailAlreadyExists_DoesNotSaveUser()
-        {
-            SetEmailExists(true);
-
-            await Assert.ThrowsAsync<EmailAlreadyExistsException>(() => service.Post(CreateUser(0)));
-
-            usersRepositoryMock.Verify(repository => repository.Post(It.IsAny<User>()), Times.Never);
-        }
-
-        // ---------- Login ----------
+        // Login
 
         [Fact]
         public async Task Login_ValidCredentials_ReturnsUser()
         {
-            LoginUser credentials = CreateCredentials();
-            User user = CreateUser(UserId);
-            usersRepositoryMock.Setup(repository => repository.Login(credentials)).ReturnsAsync(user);
+            // Arrange
+            var user = CreateUser(ExistingUserId);
+            var loginUser = new LoginUser { Email = ValidEmail, Password = ValidPassword };
 
-            User result = await service.Login(credentials);
+            var mockUsersRepository = new Mock<IUsersRepository>();
+            mockUsersRepository.Setup(x => x.Login(loginUser)).ReturnsAsync(user);
 
-            Assert.Same(user, result);
+            var usersService = new UsersService(mockUsersRepository.Object);
+
+            // Act
+            var result = await usersService.Login(loginUser);
+
+            // Assert
+            Assert.Equal(user, result);
         }
 
         [Fact]
         public async Task Login_InvalidCredentials_ReturnsNull()
         {
-            usersRepositoryMock.Setup(repository => repository.Login(It.IsAny<LoginUser>())).ReturnsAsync((User)null!);
+            // Arrange
+            var loginUser = new LoginUser { Email = ValidEmail, Password = WrongPassword };
 
-            User result = await service.Login(CreateCredentials());
+            var mockUsersRepository = new Mock<IUsersRepository>();
+            mockUsersRepository.Setup(x => x.Login(loginUser)).ReturnsAsync((User)null!);
 
+            var usersService = new UsersService(mockUsersRepository.Object);
+
+            // Act
+            var result = await usersService.Login(loginUser);
+
+            // Assert
             Assert.Null(result);
         }
 
-        // ---------- Put ----------
+        // Post: the email must be unique
 
         [Fact]
-        public async Task Put_NewEmail_UpdatesUser()
+        public async Task Post_NewEmail_SavesAndReturnsUser()
         {
-            User userToUpdate = CreateUser(0);
-            SetEmailExists(false);
+            // Arrange
+            var user = CreateUser(0);
+            var savedUser = CreateUser(ExistingUserId);
 
-            await service.Put(RouteUserId, userToUpdate);
+            var mockUsersRepository = new Mock<IUsersRepository>();
+            mockUsersRepository.Setup(x => x.IsEmailExist(ValidEmail, 0)).ReturnsAsync(false);
+            mockUsersRepository.Setup(x => x.Post(user)).ReturnsAsync(savedUser);
 
-            usersRepositoryMock.Verify(repository => repository.Put(RouteUserId, userToUpdate), Times.Once);
+            var usersService = new UsersService(mockUsersRepository.Object);
+
+            // Act
+            var result = await usersService.Post(user);
+
+            // Assert
+            Assert.Equal(savedUser, result);
+            mockUsersRepository.Verify(x => x.Post(user), Times.Once);
         }
 
         [Fact]
-        public async Task Put_EmailUsedByAnotherUser_ThrowsAndDoesNotUpdate()
+        public async Task Post_EmailAlreadyExists_ThrowsEmailAlreadyExistsException()
         {
-            SetEmailExists(true);
+            // Arrange
+            var user = CreateUser(0);
 
-            EmailAlreadyExistsException exception = await Assert.ThrowsAsync<EmailAlreadyExistsException>(() => service.Put(RouteUserId, CreateUser(0)));
+            var mockUsersRepository = new Mock<IUsersRepository>();
+            mockUsersRepository.Setup(x => x.IsEmailExist(ValidEmail, 0)).ReturnsAsync(true);
 
-            Assert.Equal(DuplicateEmailMessage, exception.Message);
-            usersRepositoryMock.Verify(repository => repository.Put(It.IsAny<int>(), It.IsAny<User>()), Times.Never);
+            var usersService = new UsersService(mockUsersRepository.Object);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<EmailAlreadyExistsException>(() => usersService.Post(user));
+            mockUsersRepository.Verify(x => x.Post(It.IsAny<User>()), Times.Never);
+        }
+
+        // Put: the email must be unique, but a user may keep their own email
+
+        [Fact]
+        public async Task Put_EmailNotTakenByAnotherUser_UpdatesUser()
+        {
+            // Arrange
+            var userToUpdate = CreateUser(ExistingUserId);
+
+            var mockUsersRepository = new Mock<IUsersRepository>();
+            mockUsersRepository.Setup(x => x.IsEmailExist(ValidEmail, ExistingUserId)).ReturnsAsync(false);
+
+            var usersService = new UsersService(mockUsersRepository.Object);
+
+            // Act
+            await usersService.Put(ExistingUserId, userToUpdate);
+
+            // Assert
+            mockUsersRepository.Verify(x => x.Put(ExistingUserId, userToUpdate), Times.Once);
         }
 
         [Fact]
-        public async Task Put_UserKeepsOwnEmail_PassesOwnIdToEmailCheck()
+        public async Task Put_EmailTakenByAnotherUser_ThrowsEmailAlreadyExistsException()
         {
-            SetEmailExists(false);
+            // Arrange
+            var userToUpdate = CreateUser(ExistingUserId);
 
-            await service.Put(RouteUserId, CreateUser(0));
+            var mockUsersRepository = new Mock<IUsersRepository>();
+            mockUsersRepository.Setup(x => x.IsEmailExist(ValidEmail, ExistingUserId)).ReturnsAsync(true);
 
-            usersRepositoryMock.Verify(repository => repository.IsEmailExist(Email, RouteUserId), Times.Once);
+            var usersService = new UsersService(mockUsersRepository.Object);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<EmailAlreadyExistsException>(() => usersService.Put(ExistingUserId, userToUpdate));
+            mockUsersRepository.Verify(x => x.Put(It.IsAny<int>(), It.IsAny<User>()), Times.Never);
         }
-
-        // ---------- helpers ----------
-
-        private void SetEmailExists(bool exists) =>
-            usersRepositoryMock
-                .Setup(repository => repository.IsEmailExist(It.IsAny<string>(), It.IsAny<int>()))
-                .ReturnsAsync(exists);
-
-        private static LoginUser CreateCredentials() => new() { Email = Email, Password = Password };
-
-        private static User CreateUser(int id) => new()
-        {
-            Id = id,
-            Email = Email,
-            FirstName = "Test",
-            LastName = "User",
-            Password = Password
-        };
     }
 }

@@ -1,0 +1,64 @@
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\bin\Debug\net10.0\Repository.deps.json
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\bin\Debug\net10.0\Repository.dll
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\bin\Debug\net10.0\Repository.pdb
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\bin\Debug\net10.0\Entities.dll
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\bin\Debug\net10.0\Entities.pdb
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.csproj.AssemblyReference.cache
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.GeneratedMSBuildEditorConfig.editorconfig
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.AssemblyInfoInputs.cache
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.AssemblyInfo.cs
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.csproj.CoreCompileInputs.cache
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.sourcelink.json
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.csproj.Up2Date
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.dll
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\refint\Repository.dll
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.pdb
+E:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\ref\Repository.dll
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\bin\Debug\net10.0\Repository.deps.json
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\bin\Debug\net10.0\Repository.dll
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\bin\Debug\net10.0\Repository.pdb
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\bin\Debug\net10.0\Entities.dll
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\bin\Debug\net10.0\Entities.pdb
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.csproj.AssemblyReference.cache
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.GeneratedMSBuildEditorConfig.editorconfig
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.AssemblyInfoInputs.cache
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.AssemblyInfo.cs
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.csproj.CoreCompileInputs.cache
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.sourcelink.json
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.csproj.Up2Date
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.dll
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\refint\Repository.dll
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\Repository.pdb
+F:\API\אסתי בוחבוט ואפרת מדן\Repository\obj\Debug\net10.0\ref\Repository.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\bin\Debug\net10.0\Repository.deps.json
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\bin\Debug\net10.0\Repository.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\bin\Debug\net10.0\Repository.pdb
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\bin\Debug\net10.0\Entities.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\bin\Debug\net10.0\Entities.pdb
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\obj\Debug\net10.0\Repository.csproj.AssemblyReference.cache
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\obj\Debug\net10.0\Repository.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\obj\Debug\net10.0\Repository.AssemblyInfoInputs.cache
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\obj\Debug\net10.0\Repository.AssemblyInfo.cs
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\obj\Debug\net10.0\Repository.csproj.CoreCompileInputs.cache
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\obj\Debug\net10.0\Repository.sourcelink.json
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\obj\Debug\net10.0\Repository.csproj.Up2Date
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\obj\Debug\net10.0\Repository.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\obj\Debug\net10.0\refint\Repository.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\obj\Debug\net10.0\Repository.pdb
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repository\obj\Debug\net10.0\ref\Repository.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\bin\Debug\net10.0\Repository.deps.json
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\bin\Debug\net10.0\Repository.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\bin\Debug\net10.0\Repository.pdb
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\bin\Debug\net10.0\Entities.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\bin\Debug\net10.0\Entities.pdb
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\obj\Debug\net10.0\Repository.csproj.AssemblyReference.cache
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\obj\Debug\net10.0\Repository.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\obj\Debug\net10.0\Repository.AssemblyInfoInputs.cache
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\obj\Debug\net10.0\Repository.AssemblyInfo.cs
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\obj\Debug\net10.0\Repository.csproj.CoreCompileInputs.cache
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\obj\Debug\net10.0\Repository.sourcelink.json
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\obj\Debug\net10.0\Repository.csproj.Up2Date
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\obj\Debug\net10.0\Repository.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\obj\Debug\net10.0\refint\Repository.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\obj\Debug\net10.0\Repository.pdb
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\Repositories\obj\Debug\net10.0\ref\Repository.dll

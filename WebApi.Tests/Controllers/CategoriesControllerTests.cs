@@ -10,44 +10,49 @@ namespace WebApi.Tests.Controllers
 {
     public class CategoriesControllerTests
     {
-        private readonly Mock<ICategoriesService> categoriesServiceMock = new();
-        private readonly CategoriesController controller;
+        private readonly Mock<ICategoriesService> mockCategoriesService = new();
+        private readonly CategoriesController categoriesController;
 
         public CategoriesControllerTests()
         {
-            controller = new CategoriesController(categoriesServiceMock.Object, MapperFactory.Create());
+            categoriesController = new CategoriesController(mockCategoriesService.Object, MapperFactory.Create());
         }
 
-        // ---------- GET api/Categories ----------
+        // Get
 
         [Fact]
         public async Task Get_CategoriesExist_ReturnsOkWithCategoryDtos()
         {
-            List<Category> categories =
-            [
-                new() { Id = 2, CategoryName = "run" },
-                new() { Id = 5, CategoryName = "swim" }
-            ];
-            categoriesServiceMock.Setup(service => service.Get()).ReturnsAsync(categories);
+            // Arrange
+            var categories = new List<Category>
+            {
+                new() { Id = 1, CategoryName = "Furniture" },
+                new() { Id = 2, CategoryName = "Kitchen" }
+            };
+            mockCategoriesService.Setup(x => x.Get()).ReturnsAsync(categories);
 
-            ActionResult<IEnumerable<CategoryDTO>> result = await controller.Get();
+            // Act
+            var result = await categoriesController.Get();
 
-            OkObjectResult ok = Assert.IsType<OkObjectResult>(result.Result);
-            IEnumerable<CategoryDTO> categoryDtos = Assert.IsAssignableFrom<IEnumerable<CategoryDTO>>(ok.Value);
-            Assert.Collection(categoryDtos,
-                category => Assert.Equal(new CategoryDTO(2, "run"), category),
-                category => Assert.Equal(new CategoryDTO(5, "swim"), category));
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result.Result);
+            var categoryDtos = Assert.IsAssignableFrom<IEnumerable<CategoryDTO>>(okResult.Value);
+            Assert.Equal([new CategoryDTO(1, "Furniture"), new CategoryDTO(2, "Kitchen")], categoryDtos);
         }
 
         [Fact]
         public async Task Get_NoCategories_ReturnsOkWithEmptyList()
         {
-            categoriesServiceMock.Setup(service => service.Get()).ReturnsAsync(new List<Category>());
+            // Arrange
+            mockCategoriesService.Setup(x => x.Get()).ReturnsAsync(new List<Category>());
 
-            ActionResult<IEnumerable<CategoryDTO>> result = await controller.Get();
+            // Act
+            var result = await categoriesController.Get();
 
-            OkObjectResult ok = Assert.IsType<OkObjectResult>(result.Result);
-            Assert.Empty(Assert.IsAssignableFrom<IEnumerable<CategoryDTO>>(ok.Value));
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result.Result);
+            var categoryDtos = Assert.IsAssignableFrom<IEnumerable<CategoryDTO>>(okResult.Value);
+            Assert.Empty(categoryDtos);
         }
     }
 }

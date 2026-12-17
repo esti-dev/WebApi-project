@@ -10,113 +10,131 @@ namespace WebApi.Tests.Controllers
 {
     public class ProductsControllerTests
     {
-        private const int ExistingProductId = 1;
-        private const int MissingProductId = 99;
-        private const int CategoryId = 2;
-        private const string CategoryName = "run";
-        private const string ProductName = "sport shirt";
-        private const decimal Price = 100m;
+        private const int ChairId = 1;
+        private const int NonExistingProductId = 99;
+        private const int FurnitureCategoryId = 1;
+        private const string ChairName = "Chair";
+        private const string FurnitureCategoryName = "Furniture";
+        private const decimal ChairPrice = 100;
+        private const string Name = "Cha";
+        private const string Description = "Wooden";
+        private const int MaxPrice = 200;
+        private const int MinPrice = 50;
 
-        private readonly Mock<IProductsService> productsServiceMock = new();
-        private readonly ProductsController controller;
+        private readonly Mock<IProductsService> mockProductsService = new();
+        private readonly ProductsController productsController;
 
         public ProductsControllerTests()
         {
-            controller = new ProductsController(productsServiceMock.Object, MapperFactory.Create());
+            productsController = new ProductsController(mockProductsService.Object, MapperFactory.Create());
         }
 
-        // ---------- GET api/Products ----------
+        private static Product CreateChair() => new()
+        {
+            Id = ChairId,
+            ProductName = ChairName,
+            Description = "Wooden chair",
+            Price = ChairPrice,
+            CategoryId = FurnitureCategoryId,
+            Category = new Category { Id = FurnitureCategoryId, CategoryName = FurnitureCategoryName }
+        };
+
+        private static ProductDTO CreateChairDto() => new(ChairId, ChairName, FurnitureCategoryName, ChairPrice);
+
+        private void SetupGetReturns(IEnumerable<Product>? products) =>
+            mockProductsService
+                .Setup(x => x.Get(It.IsAny<string?>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string?>(), It.IsAny<int?[]>()))
+                .ReturnsAsync(products!);
+
+        // Get: result
 
         [Fact]
-        public async Task Get_ProductsExist_ReturnsOkWithProductDtos()
+        public async Task Get_ProductsFound_ReturnsOkWithProductDtos()
         {
-            SetupSearchResult(new List<Product> { CreateProduct(1), CreateProduct(2) });
+            // Arrange
+            SetupGetReturns(new List<Product> { CreateChair() });
 
-            ActionResult<IEnumerable<ProductDTO>> result = await controller.Get(null, null, null, null, []);
+            // Act
+            var result = await productsController.Get(name: null, maxPrice: null, minPrice: null, desc: null, categoryIds: []);
 
-            OkObjectResult ok = Assert.IsType<OkObjectResult>(result.Result);
-            IEnumerable<ProductDTO> productDtos = Assert.IsAssignableFrom<IEnumerable<ProductDTO>>(ok.Value);
-            Assert.Equal(new[] { 1, 2 }, productDtos.Select(product => product.Id));
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result.Result);
+            var productDtos = Assert.IsAssignableFrom<IEnumerable<ProductDTO>>(okResult.Value);
+            Assert.Equal([CreateChairDto()], productDtos);
         }
 
         [Fact]
-        public async Task Get_ProductWithCategory_MapsCategoryName()
+        public async Task Get_NoMatchingProducts_ReturnsOkWithEmptyList()
         {
-            SetupSearchResult(new List<Product> { CreateProduct(ExistingProductId) });
+            // Arrange
+            SetupGetReturns(new List<Product>());
 
-            ActionResult<IEnumerable<ProductDTO>> result = await controller.Get(null, null, null, null, []);
+            // Act
+            var result = await productsController.Get(name: "Sofa", maxPrice: null, minPrice: null, desc: null, categoryIds: []);
 
-            OkObjectResult ok = Assert.IsType<OkObjectResult>(result.Result);
-            ProductDTO productDto = Assert.Single(Assert.IsAssignableFrom<IEnumerable<ProductDTO>>(ok.Value));
-            Assert.Equal(new ProductDTO(ExistingProductId, ProductName, CategoryName, Price), productDto);
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result.Result);
+            var productDtos = Assert.IsAssignableFrom<IEnumerable<ProductDTO>>(okResult.Value);
+            Assert.Empty(productDtos);
         }
 
-        [Fact]
-        public async Task Get_WithFilters_PassesFiltersToService()
-        {
-            const string name = "shirt";
-            const int maxPrice = 200;
-            const int minPrice = 50;
-            const string description = "Tshirt";
-            int?[] categoryIds = [CategoryId, 5];
-            SetupSearchResult(new List<Product>());
-
-            await controller.Get(name, maxPrice, minPrice, description, categoryIds);
-
-            productsServiceMock.Verify(service =>
-                service.Get(name, maxPrice, minPrice, description, categoryIds), Times.Once);
-        }
+        // Get: null from the service
 
         [Fact]
         public async Task Get_ServiceReturnsNull_ReturnsNoContent()
         {
-            SetupSearchResult(null!);
+            // Arrange
+            SetupGetReturns(null);
 
-            ActionResult<IEnumerable<ProductDTO>> result = await controller.Get(null, null, null, null, []);
+            // Act
+            var result = await productsController.Get(name: null, maxPrice: null, minPrice: null, desc: null, categoryIds: []);
 
+            // Assert
             Assert.IsType<NoContentResult>(result.Result);
         }
 
-        // ---------- GET api/Products/{id} ----------
+        // Get: filters
 
         [Fact]
-        public async Task GetById_ProductExists_ReturnsProductDto()
+        public async Task Get_AllFilters_PassesEachFilterToService()
         {
-            productsServiceMock.Setup(service => service.GetById(ExistingProductId))
-                .ReturnsAsync(CreateProduct(ExistingProductId));
+            // Arrange: every filter has a different value, so a swapped parameter (e.g. min and max) would not match
+            int?[] categoryIds = [FurnitureCategoryId];
+            SetupGetReturns(new List<Product>());
 
-            ActionResult<ProductDTO> result = await controller.Get(ExistingProductId);
+            // Act
+            await productsController.Get(name: Name, maxPrice: MaxPrice, minPrice: MinPrice, desc: Description, categoryIds: categoryIds);
 
-            ProductDTO productDto = Assert.IsType<ProductDTO>(result.Value);
-            Assert.Equal(ExistingProductId, productDto.Id);
-            Assert.Equal(ProductName, productDto.ProductName);
+            // Assert
+            mockProductsService.Verify(x => x.Get(Name, MaxPrice, MinPrice, Description, categoryIds), Times.Once);
+        }
+
+        // GetById
+
+        [Fact]
+        public async Task GetById_ExistingId_ReturnsProductDto()
+        {
+            // Arrange
+            mockProductsService.Setup(x => x.GetById(ChairId)).ReturnsAsync(CreateChair());
+
+            // Act
+            var result = await productsController.Get(ChairId);
+
+            // Assert
+            Assert.Equal(CreateChairDto(), result.Value);
         }
 
         [Fact]
-        public async Task GetById_ProductNotFound_ReturnsNoContent()
+        public async Task GetById_NonExistingId_ReturnsNoContent()
         {
-            productsServiceMock.Setup(service => service.GetById(MissingProductId)).ReturnsAsync((Product)null!);
+            // Arrange
+            mockProductsService.Setup(x => x.GetById(NonExistingProductId)).ReturnsAsync((Product)null!);
 
-            ActionResult<ProductDTO> result = await controller.Get(MissingProductId);
+            // Act
+            var result = await productsController.Get(NonExistingProductId);
 
+            // Assert
             Assert.IsType<NoContentResult>(result.Result);
         }
-
-        // ---------- helpers ----------
-
-        private void SetupSearchResult(IEnumerable<Product> products) =>
-            productsServiceMock
-                .Setup(service => service.Get(
-                    It.IsAny<string?>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<string?>(), It.IsAny<int?[]>()))
-                .ReturnsAsync(products);
-
-        private static Product CreateProduct(int id) => new()
-        {
-            Id = id,
-            ProductName = ProductName,
-            Price = Price,
-            CategoryId = CategoryId,
-            Category = new Category { Id = CategoryId, CategoryName = CategoryName }
-        };
     }
 }

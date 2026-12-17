@@ -767,3 +767,15 @@ C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\bin\Debug\ne
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\bin\Debug\net10.0\DTOs.pdb
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\zi27k0hpas-{0}-r6u287ivwg-r6u287ivwg.gz
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\rn9dbvcspw-{0}-ej6p0ytt5q-ej6p0ytt5q.gz
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\bin\Debug\net10.0\WebApi.runtimeconfig.dev.json
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\HotReload\browser-tools-key.public.json
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\HotReload\browser-tools-key.private.json
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\jsmodules\jsmodules.build.manifest.json
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\scopedcss\scopedcss.cache
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\bgkpez00vh-{0}-rjdcloqhyr-rjdcloqhyr.gz
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\lrnd1gjtep-{0}-598yh9vgsj-598yh9vgsj.gz
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\d5l146bfwv-{0}-j1ysqm8v3j-j1ysqm8v3j.gz
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\wf596w4qu7-{0}-s4lgjzma9z-s4lgjzma9z.gz

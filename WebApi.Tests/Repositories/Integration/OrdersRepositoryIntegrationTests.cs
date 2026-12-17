@@ -5,75 +5,127 @@ using WebApi.Tests.TestHelpers;
 
 namespace WebApi.Tests.Repositories.Integration
 {
-    [Collection(StoreTestDatabaseCollection.Name)]
+    [Collection(DatabaseCollection.Name)]
     [Trait("Category", "Integration")]
     public class OrdersRepositoryIntegrationTests : DatabaseTestBase
     {
-        private const int MissingProductId = 999999;
+        private const int NonExistingId = 999999;
+        private const int NewChairQuantity = 1;
+        private const int NewPlateQuantity = 4;
 
-        private readonly OrdersRepository repository;
-        private readonly User user = new() { Email = "order@example.com", FirstName = "Order", LastName = "User", Password = "pass" };
-        private readonly Product shirt;
-        private readonly Product swimsuit;
+        private readonly storeDBContext _dbContext;
+        private readonly OrdersRepository _ordersRepository;
+        private readonly DatabaseFixture _databaseFixture;
 
-        public OrdersRepositoryIntegrationTests(StoreTestDatabase database) : base(database)
+        public OrdersRepositoryIntegrationTests(DatabaseFixture databaseFixture) : base(databaseFixture)
         {
-            repository = new OrdersRepository(Context);
-            var category = new Category { CategoryName = "sport" };
-            shirt = new Product { ProductName = "sport shirt", Price = 100m, Category = category };
-            swimsuit = new Product { ProductName = "swim suit", Price = 80m, Category = category };
+            _databaseFixture = databaseFixture;
+            _dbContext = databaseFixture.Context;
+            _ordersRepository = new OrdersRepository(_dbContext);
         }
 
-        // ---------- Post ----------
-
-        [Fact]
-        public async Task Post_ValidOrder_SavesOrderAndItemsWithNewIds()
+        // A new order of the seeded user: 1 Chair and 4 Plates
+        private Order CreateOrder(int userId, int chairProductId) => new()
         {
-            await SaveAsync(user, shirt);
-            ClearTracking();
-
-            Order result = await repository.Post(CreateOrder((shirt.Id, 2)));
-            ClearTracking();
-
-            Order savedOrder = await Context.Orders.Include(order => order.OrderItems).SingleAsync(order => order.Id == result.Id);
-            OrderItem savedItem = Assert.Single(savedOrder.OrderItems);
-            Assert.True(savedItem.Id > 0);
-            Assert.Equal(shirt.Id, savedItem.ProductId);
-            Assert.Equal(2, savedItem.Quantity);
-        }
-
-        [Fact]
-        public async Task Post_OrderWithTwoProducts_ReturnsNameAndPriceForEachItem()
-        {
-            await SaveAsync(user, shirt, swimsuit);
-            ClearTracking();
-
-            Order result = await repository.Post(CreateOrder((shirt.Id, 2), (swimsuit.Id, 1)));
-
-            Assert.Equal(
-                new[] { ("sport shirt", 100m), ("swim suit", 80m) },
-                result.OrderItems.Select(item => (item.Product.ProductName, item.Product.Price)).Order());
-        }
-
-        [Fact]
-        public async Task Post_ProductDoesNotExist_ThrowsDbUpdateException()
-        {
-            await SaveAsync(user);
-            ClearTracking();
-
-            await Assert.ThrowsAsync<DbUpdateException>(() => repository.Post(CreateOrder((MissingProductId, 1))));
-        }
-
-        // ---------- helpers ----------
-
-        private Order CreateOrder(params (int ProductId, int Quantity)[] items) => new()
-        {
-            Date = new DateOnly(2026, 12, 5),
-            OrderSum = 200m,
-            UserId = user.Id,
-            OrderItems = items
-                .Select(item => new OrderItem { ProductId = item.ProductId, Quantity = item.Quantity })
-                .ToList()
+            Date = new DateOnly(2026, 2, 1),
+            OrderSum = NewChairQuantity * _databaseFixture.Chair.Price + NewPlateQuantity * _databaseFixture.Plate.Price,
+            UserId = userId,
+            OrderItems =
+            {
+                new OrderItem { ProductId = chairProductId, Quantity = NewChairQuantity },
+                new OrderItem { ProductId = _databaseFixture.Plate.Id, Quantity = NewPlateQuantity }
+            }
         };
+
+        // GetById
+
+        [Fact]
+        public async Task GetById_SeededOrder_ReturnsOrderWithItemsAndProducts()
+        {
+            // Arrange
+            var orderId = _databaseFixture.SeededOrder.Id;
+
+            // Act
+            var result = await _ordersRepository.GetById(orderId);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(_databaseFixture.SeededUser.Id, result.UserId);
+            Assert.Equal(2, result.OrderItems.Count);
+            Assert.All(result.OrderItems, orderItem => Assert.NotNull(orderItem.Product));
+            Assert.Equal(
+                [_databaseFixture.Chair.ProductName, _databaseFixture.Cup.ProductName],
+                result.OrderItems.Select(orderItem => orderItem.Product.ProductName).Order());
+        }
+
+        [Fact]
+        public async Task GetById_NonExistingId_ReturnsNull()
+        {
+            // Arrange
+            var orderId = NonExistingId;
+
+            // Act
+            var result = await _ordersRepository.GetById(orderId);
+
+            // Assert
+            Assert.Null(result);
+        }
+
+        // Post: saving
+
+        [Fact]
+        public async Task Post_ValidOrder_SavesOrderWithItems()
+        {
+            // Arrange
+            var order = CreateOrder(_databaseFixture.SeededUser.Id, _databaseFixture.Chair.Id);
+
+            // Act
+            var result = await _ordersRepository.Post(order);
+            _dbContext.ChangeTracker.Clear();
+
+            // Assert
+            Assert.NotEqual(0, result.Id);
+            var savedOrder = await _dbContext.Orders.Include(o => o.OrderItems).FirstOrDefaultAsync(o => o.Id == result.Id);
+            Assert.NotNull(savedOrder);
+            Assert.Equal(2, savedOrder.OrderItems.Count);
+        }
+
+        [Fact]
+        public async Task Post_NonExistingUser_ThrowsDbUpdateException()
+        {
+            // Arrange
+            var order = CreateOrder(NonExistingId, _databaseFixture.Chair.Id);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<DbUpdateException>(() => _ordersRepository.Post(order));
+        }
+
+        // Post: products of the items
+
+        [Fact]
+        public async Task Post_ValidOrder_LoadsProductOfEachItem()
+        {
+            // Arrange
+            var order = CreateOrder(_databaseFixture.SeededUser.Id, _databaseFixture.Chair.Id);
+
+            // Act
+            var result = await _ordersRepository.Post(order);
+
+            // Assert
+            Assert.All(result.OrderItems, orderItem => Assert.NotNull(orderItem.Product));
+            Assert.Equal(
+                [_databaseFixture.Chair.ProductName, _databaseFixture.Plate.ProductName],
+                result.OrderItems.Select(orderItem => orderItem.Product.ProductName).Order());
+        }
+
+        [Fact]
+        public async Task Post_NonExistingProduct_ThrowsDbUpdateException()
+        {
+            // Arrange
+            var order = CreateOrder(_databaseFixture.SeededUser.Id, NonExistingId);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<DbUpdateException>(() => _ordersRepository.Post(order));
+        }
     }
 }

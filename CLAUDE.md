@@ -4,47 +4,45 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-ASP.NET Core Web API (.NET 10) for a simple store: users, products, categories and orders, backed by SQL Server through EF Core. A small static front end lives in `WebApi/wwwroot` (`Home.html`, `Update.html` + JS that call `api/...`).
+ASP.NET Core Web API (.NET 10) for a simple store: users, products, categories and orders, backed by SQL Server through EF Core. A small static front end lives in `WebApi/wwwroot` (`Home.html`, `Update.html` + JS that call `api/...`). All tests (xUnit + Moq) live in `WebApi.Tests`. There is no linter configured.
 
 ## Commands
 
 ```bash
-dotnet build WebApi.slnx
-dotnet run --project WebApi                                   # "http" profile, Development env
-dotnet run --project WebApi --environment Home                # local DB (see Environments)
-dotnet ef migrations add <Name> --project Repository --startup-project WebApi
-dotnet ef database update --project Repository --startup-project WebApi
+dotnet build WebApi.slnx                                   # build the whole solution
+dotnet run --project WebApi                                # "http" profile → http://localhost:5245, env Development (no DB)
+dotnet run --project WebApi --no-launch-profile -e ASPNETCORE_ENVIRONMENT=Home     # Home DB → http://localhost:5000
+dotnet run --project WebApi --no-launch-profile -e ASPNETCORE_ENVIRONMENT=School   # School DB → http://localhost:5000
+dotnet test WebApi.slnx                                    # all tests
+dotnet test WebApi.Tests --filter "FullyQualifiedName~UsersControllerTests"                                    # one class
+dotnet test WebApi.Tests --filter "FullyQualifiedName~UsersControllerTests.Get_NonExistingId_ReturnsNoContent"  # one test
+dotnet test WebApi.Tests --filter "Category!=Integration"  # fast tests only, no SQL Server needed
+dotnet test WebApi.Tests --filter "Category=Integration"   # SQL Server integration tests only
 ```
 
-All tests (xUnit + Moq) live in one project, `WebApi.Tests`; see the `csharp-xunit` skill for conventions. There is no linter configured.
+EF Core migrations: the `DbContext` lives in `Repositories/` (project `Repository.csproj`), but configuration comes from `WebApi`, so always pass both:
 
 ```bash
-dotnet test WebApi.slnx
-dotnet test WebApi.Tests --filter "FullyQualifiedName~UsersControllerTests"                             # one class
-dotnet test WebApi.Tests --filter "FullyQualifiedName~UsersControllerTests.Get_UserNotFound_ReturnsNoContent"   # one test
+dotnet ef migrations add <Name> --project Repositories --startup-project WebApi
+dotnet ef database update --project Repositories --startup-project WebApi --environment Home
 ```
 
-`WebApi.Tests/Controllers/` has one `<X>ControllerTests` class per controller. Each mocks the service interfaces and uses the **real** AutoMapper profile through `TestHelpers/MapperFactory.Create()`, so mapping bugs fail the tests. Configuration is built in memory and loggers are `NullLogger<T>`. Tests assert the current behavior (e.g. 204 for "not found"); if that behavior changes, update the tests with it.
+## Tests
 
-- `WebApi.Tests/Services/`: **unit tests only**, one `<X>ServiceTests` per service, with the repository interfaces mocked. `PasswordsServiceTests` uses the real zxcvbn library and asserts "below 3" / "at least 3" rather than exact scores.
-- `WebApi.Tests/Repositories/`: two files per repository.
-  - `Unit/<X>RepositoryTests`: EF Core InMemory (`TestHelpers/InMemoryContextFactory`, a new database per test).
-  - `Integration/<X>RepositoryIntegrationTests`: SQL Server, tagged `[Trait("Category", "Integration")]`. `TestHelpers/StoreTestDatabase` creates a separate database (`storeDB_Tests_WebApi_Tests`) once and deletes it at the end; the real `storeDB` is never touched. `TestHelpers/DatabaseTestBase` wraps each test in a transaction that is rolled back. The default server is `DESKTOP-4G5A9E`; override with the `STORE_TEST_CONNECTION_STRING` environment variable (e.g. at school).
+See the `csharp-xunit` skill for conventions.
+Where the skill differs, this project's choices below win (repository unit tests use a mocked context, not EF InMemory).
+- Every case gets two tests: a happy path and an unhappy path. Arrange/Act/Assert, named constants, names like `Get_NonExistingId_ReturnsNull`.
+- `Controllers/` and `Services/` (unit only) mock their dependencies; controller tests use the **real** AutoMapper profile (`TestHelpers/MapperFactory`), so mapping bugs fail the tests.
+- `Repositories/Unit/` mocks `storeDBContext` with Moq + `Moq.EntityFrameworkCore` (`mockContext.Setup(x => x.Users).ReturnsDbSet(users)`), so the repository's LINQ queries run on in-memory lists.
+- `Repositories/Integration/` (`[Collection(DatabaseCollection.Name)]`, `[Trait("Category", "Integration")]`) runs on SQL Server in a separate database `storeDB_Tests_WebApi_Tests`. `TestHelpers/DatabaseFixture` creates it once for all integration classes, seeds shared data (a user, 3 categories, 4 products, an order) and deletes it at the end. Read-only tests use that shared data; tests that write add their own (each new user gets its own email, because email is unique). Each class inherits `TestHelpers/DatabaseTestBase`, so every test is rolled back. The real `storeDB` is never touched. The default server is set in `DatabaseFixture`; override it with the `STORE_TEST_CONNECTION_STRING` environment variable.
+- Tests assert the current behavior (e.g. 204 for "not found"); a deliberate behavior change means updating the matching test.
 
-```bash
-dotnet test WebApi.slnx --filter "Category!=Integration"   # unit tests only, no SQL Server needed
-```
+Swagger UI is at `/swagger` (OpenAPI doc at `/openapi/v1.json`) in the Development, Home and School environments. `WebApi/WebApi.http` holds sample requests.
 
-`UsersRepository.Login` compares the password in C# (`StringComparison.Ordinal`) because SQL Server compares text case-insensitively; keep it that way until passwords are hashed.
+## Configuration
 
-Swagger UI is served at `/swagger` (OpenAPI doc at `/openapi/v1.json`) in the Development, Home and School environments. `WebApi/WebApi.http` holds sample requests.
-
-## Environments and configuration
-
-- The connection string `ConnectionStrings:myConnectionString` is defined **only** in `appsettings.Home.json` (local machine) and `appsettings.School.json` (school server). `appsettings.Development.json` has none, so the default `http`/`https` launch profiles start but fail on any DB call. Run with `--environment Home` or `School` (the IIS Express profile uses `Home`).
-- `passwordStrength` in `appsettings.json` is the minimum zxcvbn score (0–4) required when creating/updating a user.
+- The connection string `ConnectionStrings:myConnectionString` is **only** in `appsettings.Home.json` (local machine) and `appsettings.School.json` (school server).
 - Logging is NLog (`WebApi/nlog.config`): Info+ goes to JSON files in `WebApi/LoggerMsg/logger-<date>.txt`, Error+ is also sent by email.
-- **DAB MCP server:** Data API builder (`dab`, a global .NET tool) gives Claude Code direct access to the database. `.mcp.json` registers it, and `dab-config.json` defines the entities (Category, Product, Order, OrderItem, User). Its connection string is `DAB_CONNECTION_STRING` in the git-ignored `.env` file in the solution root; only DAB reads `.env`, not the Web API. All entities are **read-only** and `Users.password` is excluded; to write data, go through the API instead of loosening these permissions. To use the school database, change only the line in `.env`.
 
 ## Architecture
 
@@ -56,14 +54,20 @@ WebApi (controllers, AutoMapper profile, DI)  →  Services  →  Repository  �
 ```
 
 - **Entities** – EF entity classes. Database-first: generated by EF Core Power Tools (`efpt.config.json`, fluent API only, `DateOnly` enabled). `LoginUser` is a non-table entity used to pass login credentials.
-- **Repository** – `storeDBContext` (also generated; table/column mapping to snake_case SQL names lives in `OnModelCreating`), one `I<X>Repository`/`<X>Repository` pair per aggregate, and EF migrations. If the schema changes, regenerate via EF Core Power Tools or keep the context and migrations in sync manually.
-- **Services** – business rules on top of repositories (e.g. `UsersService` rejects duplicate emails by throwing `EmailAlreadyExistsException` from `Services/EmailAlreadyExistsException.cs`; `PasswordsService` wraps zxcvbn). Services work with entities, not DTOs.
+- **Repository** – `storeDBContext` (also generated; table/column mapping to snake_case SQL names lives in `OnModelCreating`), one `I<X>Repository`/`<X>Repository` pair per aggregate, and EF migrations. If the schema changes, regenerate via EF Core Power Tools or keep the context and migrations in sync manually. `UsersRepository.Login` compares the password in C# (`StringComparison.Ordinal`) because SQL Server compares text case-insensitively; keep it that way until passwords are hashed.
+- **Services** – business rules on top of repositories (e.g. `UsersService` rejects duplicate emails by throwing `EmailAlreadyExistsException`; `PasswordsService` wraps zxcvbn). Services work with entities, not DTOs.
 - **DTOs** – C# `record`s. Naming convention: `From<X>DTO` = request body, `To<X>DTO` = response; `ProductDTO`/`CategoryDTO` are used both ways.
 - **WebApi** – controllers map DTO ⇄ entity with AutoMapper (`AutoMapping.cs`). Because DTOs are positional records, flattened fields are mapped with `ForCtorParam` (e.g. `Product.Category.CategoryName` → `ProductDTO.CategoryName`, `OrderItem.Product.ProductName`/`Price` → `ToOrderItemDTO`); add new mappings there. Keep `ShouldUseConstructor = constructor => constructor.IsPublic` at the top of the profile: without it AutoMapper picks the records' hidden copy constructor and every request fails with a 500.
 
-Wiring in `WebApi/Program.cs`: every repository/service is registered as `Transient`, and so is `storeDBContext`. A new repository/service needs its interface registration added there. Controllers receive all dependencies through the constructor (e.g. `UsersController` gets `IPasswordsService` injected), never with `new`.
+Every repository/service is registered as `Transient` in `WebApi/Program.cs`, and so is `storeDBContext`; a new repository/service needs its interface registration added there.
 
-Controller conventions: routes are `api/[controller]`; "not found" returns `204 NoContent` rather than 404; creates return `CreatedAtAction(nameof(Get), ...)`; controllers catch only specific business exceptions (e.g. `EmailAlreadyExistsException` in `UsersController.Post` and `Put`) and return `BadRequest(ex.Message)`; never `catch (Exception)`, so unexpected errors stay a 500 and get logged. Product search (`GET api/Products`) filters by optional name/description/price range and `categoryIds[]` query params, ordered by price.
+Controller conventions: routes are `api/[controller]`; controllers catch only specific business exceptions (e.g. `EmailAlreadyExistsException` in `UsersController.Post` and `Put`) and return `BadRequest(ex.Message)`; Product search (`GET api/Products`) filters by optional name/description/price range and `categoryIds[]` query params, ordered by price.
+
+## Design Principles
+
+- **REST API:** resource-based plural routes, HTTP verbs by meaning, matching status codes, DTOs as bodies. See `.claude/rules/rest-api.md`. Existing endpoints still return 204 for "not found"; the rule's 404 applies to new and changed code.
+- **Dependency injection:** every dependency comes through the constructor as an interface (`I*Service`, `I*Repository`, `IMapper`, `ILogger<T>`, `IConfiguration`) and is registered in `Program.cs`; classes never `new` up their dependencies.
+- **`async`/`await`:** all database I/O is async from repository to controller (`Task<T>`, `ToListAsync`, `FirstOrDefaultAsync`, `SaveChangesAsync`…), awaited all the way up, never blocked with `.Result` or `.Wait()`.
 
 ## Repo notes
 

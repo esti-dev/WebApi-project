@@ -4,6 +4,7 @@ C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\De
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\xunit.abstractions.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\WebApi.deps.json
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\WebApi.runtimeconfig.json
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\WebApi.runtimeconfig.dev.json
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\appsettings.Development.json
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\appsettings.Home.json
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\appsettings.json
@@ -17,6 +18,7 @@ C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\De
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\nlog.config
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\WebApi.Tests.deps.json
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\WebApi.Tests.runtimeconfig.json
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\WebApi.Tests.runtimeconfig.dev.json
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\WebApi.Tests.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\WebApi.Tests.pdb
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\AutoMapper.dll
@@ -32,15 +34,6 @@ C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\De
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Abstractions.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Relational.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.SqlServer.dll
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Extensions.Caching.Abstractions.dll
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Extensions.Caching.Memory.dll
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Extensions.Configuration.Abstractions.dll
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Extensions.DependencyInjection.dll
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Extensions.Logging.dll
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Extensions.Logging.Abstractions.dll
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Extensions.Options.dll
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Extensions.Primitives.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Identity.Client.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Identity.Client.Broker.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.Identity.Client.Extensions.Msal.dll
@@ -61,6 +54,7 @@ C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\De
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.TestPlatform.Utilities.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.VisualStudio.TestPlatform.Common.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Moq.dll
+C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Moq.EntityFrameworkCore.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Newtonsoft.Json.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\NLog.dll
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\NLog.Extensions.Logging.dll
@@ -188,4 +182,3 @@ C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\obj\De
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\obj\Debug\net10.0\WebApi.Tests.pdb
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\obj\Debug\net10.0\WebApi.Tests.genruntimeconfig.cache
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\obj\Debug\net10.0\ref\WebApi.Tests.dll
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi.Tests\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.InMemory.dll

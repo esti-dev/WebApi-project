@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Moq;
 using Services;
@@ -8,33 +7,47 @@ namespace WebApi.Tests.Controllers
 {
     public class PasswordsControllerTests
     {
-        private const string Password = "any-password";
+        private const string StrongPassword = "Xk9#mQ2$vL7@pR4!";
+        private const string WeakPassword = "123456";
+        private const int StrongScore = 4;
+        private const int WeakScore = 0;
 
-        private readonly Mock<IPasswordsService> passwordsServiceMock = new();
-        private readonly PasswordsController controller;
+        private readonly Mock<IPasswordsService> mockPasswordsService = new();
+        private readonly PasswordsController passwordsController;
 
         public PasswordsControllerTests()
         {
-            IConfiguration configuration = new ConfigurationBuilder().Build();
-            controller = new PasswordsController(passwordsServiceMock.Object, configuration);
+            // The controller takes IConfiguration but doesn't use it, so an empty one is enough.
+            passwordsController = new PasswordsController(mockPasswordsService.Object, new ConfigurationBuilder().Build());
         }
 
-        // ---------- POST api/Passwords ----------
+        // Post
 
-        [Theory]
-        [InlineData(0)]
-        [InlineData(1)]
-        [InlineData(2)]
-        [InlineData(3)]
-        [InlineData(4)]
-        public void Post_AnyPassword_ReturnsScoreFromService(int expectedScore)
+        [Fact]
+        public void Post_StrongPassword_ReturnsScoreFromService()
         {
-            passwordsServiceMock.Setup(service => service.Post(Password)).Returns(expectedScore);
+            // Arrange
+            mockPasswordsService.Setup(x => x.Post(StrongPassword)).Returns(StrongScore);
 
-            ActionResult<int> result = controller.Post(Password);
+            // Act
+            var result = passwordsController.Post(StrongPassword);
 
-            Assert.Equal(expectedScore, result.Value);
-            passwordsServiceMock.Verify(service => service.Post(Password), Times.Once);
+            // Assert
+            Assert.Equal(StrongScore, result.Value);
+            mockPasswordsService.Verify(x => x.Post(StrongPassword), Times.Once);
+        }
+
+        [Fact]
+        public void Post_WeakPassword_ReturnsLowScoreFromService()
+        {
+            // Arrange: a weak password is not an error here, the controller just returns its low score
+            mockPasswordsService.Setup(x => x.Post(WeakPassword)).Returns(WeakScore);
+
+            // Act
+            var result = passwordsController.Post(WeakPassword);
+
+            // Assert
+            Assert.Equal(WeakScore, result.Value);
         }
     }
 }

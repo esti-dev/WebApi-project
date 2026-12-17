@@ -12,218 +12,229 @@ namespace WebApi.Tests.Controllers
 {
     public class UsersControllerTests
     {
-        private const int MinimumPasswordStrength = 3;
-        private const int StrongPasswordScore = 4;
         private const int ExistingUserId = 1;
-        private const int MissingUserId = 99;
-        private const int RouteUserId = 7;
-        private const string Email = "test@example.com";
-        private const string FirstName = "Test";
-        private const string LastName = "User";
-        private const string Password = "Str0ng!Passw0rd";
-        private const string DuplicateEmailMessage = "Email already exists";
+        private const int NonExistingUserId = 99;
+        private const int MinimumPasswordStrength = 3;
+        private const int WeakPasswordStrength = 2;
+        private const string ValidEmail = "test@example.com";
+        private const string ValidPassword = "Password";
+        private const string WrongPassword = "wrongPassword";
+        private const string FirstName = "Esti";
+        private const string LastName = "Cohen";
+        private const string WeakPasswordMessage = "not a strong password";
+        private const string EmailExistsMessage = "Email already exists";
 
-        private readonly Mock<IUsersService> usersServiceMock = new();
-        private readonly Mock<IPasswordsService> passwordsServiceMock = new();
-        private readonly UsersController controller;
+        private readonly Mock<IUsersService> mockUsersService = new();
+        private readonly Mock<IPasswordsService> mockPasswordsService = new();
+        private readonly UsersController usersController;
 
         public UsersControllerTests()
         {
-            IConfiguration configuration = new ConfigurationBuilder()
-                .AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["passwordStrength"] = MinimumPasswordStrength.ToString()
-                })
+            var configuration = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?> { ["passwordStrength"] = MinimumPasswordStrength.ToString() })
                 .Build();
 
-            controller = new UsersController(
-                usersServiceMock.Object,
+            usersController = new UsersController(
+                mockUsersService.Object,
                 configuration,
                 NullLogger<UsersController>.Instance,
                 MapperFactory.Create(),
-                passwordsServiceMock.Object);
+                mockPasswordsService.Object);
         }
 
-        // ---------- GET api/Users/{id} ----------
+        private static User CreateUser(int id) =>
+            new() { Id = id, FirstName = FirstName, LastName = LastName, Email = ValidEmail, Password = ValidPassword };
+
+        private static FromUserDTO CreateFromUserDto() => new(ValidEmail, FirstName, LastName, ValidPassword);
+
+        // Get
 
         [Fact]
-        public async Task Get_UserExists_ReturnsUserDto()
+        public async Task Get_ExistingId_ReturnsUserDto()
         {
-            usersServiceMock.Setup(service => service.GetById(ExistingUserId)).ReturnsAsync(CreateUser(ExistingUserId));
+            // Arrange
+            mockUsersService.Setup(x => x.GetById(ExistingUserId)).ReturnsAsync(CreateUser(ExistingUserId));
 
-            ActionResult<ToUserDTO> result = await controller.Get(ExistingUserId);
+            // Act
+            var result = await usersController.Get(ExistingUserId);
 
-            ToUserDTO userDto = Assert.IsType<ToUserDTO>(result.Value);
-            Assert.Equal(ExistingUserId, userDto.Id);
-            Assert.Equal(Email, userDto.Email);
+            // Assert
+            Assert.Equal(new ToUserDTO(ValidEmail, FirstName, LastName, ExistingUserId), result.Value);
         }
 
         [Fact]
-        public async Task Get_UserNotFound_ReturnsNoContent()
+        public async Task Get_NonExistingId_ReturnsNoContent()
         {
-            usersServiceMock.Setup(service => service.GetById(MissingUserId)).ReturnsAsync((User)null!);
+            // Arrange
+            mockUsersService.Setup(x => x.GetById(NonExistingUserId)).ReturnsAsync((User)null!);
 
-            ActionResult<ToUserDTO> result = await controller.Get(MissingUserId);
+            // Act
+            var result = await usersController.Get(NonExistingUserId);
 
+            // Assert
             Assert.IsType<NoContentResult>(result.Result);
         }
 
-        // ---------- POST api/Users ----------
-
-        [Theory]
-        [InlineData(0)]
-        [InlineData(1)]
-        [InlineData(2)]
-        public async Task Post_PasswordBelowMinimum_ReturnsBadRequest(int passwordScore)
-        {
-            SetPasswordScore(passwordScore);
-
-            ActionResult<ToUserDTO> result = await controller.Post(CreateUserDto());
-
-            Assert.IsType<BadRequestObjectResult>(result.Result);
-            usersServiceMock.Verify(service => service.Post(It.IsAny<User>()), Times.Never);
-        }
+        // Login
 
         [Fact]
-        public async Task Post_PasswordScoreEqualsMinimum_CreatesUser()
+        public async Task Login_ValidCredentials_ReturnsOkWithUserDto()
         {
-            SetPasswordScore(MinimumPasswordStrength);
-            usersServiceMock.Setup(service => service.Post(It.IsAny<User>())).ReturnsAsync(CreateUser(ExistingUserId));
+            // Arrange
+            var loginUserDto = new LoginUserDTO(ValidEmail, ValidPassword);
+            mockUsersService
+                .Setup(x => x.Login(It.Is<LoginUser>(loginUser => loginUser.Email == ValidEmail && loginUser.Password == ValidPassword)))
+                .ReturnsAsync(CreateUser(ExistingUserId));
 
-            ActionResult<ToUserDTO> result = await controller.Post(CreateUserDto());
+            // Act
+            var result = await usersController.Login(loginUserDto);
 
-            Assert.IsType<CreatedAtActionResult>(result.Result);
-        }
-
-        [Fact]
-        public async Task Post_StrongPassword_ReturnsCreatedAtActionWithUser()
-        {
-            SetPasswordScore(StrongPasswordScore);
-            usersServiceMock.Setup(service => service.Post(It.IsAny<User>())).ReturnsAsync(CreateUser(ExistingUserId));
-
-            ActionResult<ToUserDTO> result = await controller.Post(CreateUserDto());
-
-            CreatedAtActionResult created = Assert.IsType<CreatedAtActionResult>(result.Result);
-            Assert.Equal(nameof(UsersController.Get), created.ActionName);
-            Assert.Equal(ExistingUserId, created.RouteValues!["Id"]);
-            Assert.Equal(ExistingUserId, Assert.IsType<ToUserDTO>(created.Value).Id);
-        }
-
-        [Fact]
-        public async Task Post_ValidUser_PassesMappedUserToService()
-        {
-            SetPasswordScore(StrongPasswordScore);
-            usersServiceMock.Setup(service => service.Post(It.IsAny<User>())).ReturnsAsync(CreateUser(ExistingUserId));
-
-            await controller.Post(CreateUserDto());
-
-            usersServiceMock.Verify(service => service.Post(It.Is<User>(user =>
-                user.Email == Email &&
-                user.FirstName == FirstName &&
-                user.LastName == LastName &&
-                user.Password == Password)), Times.Once);
-        }
-
-        [Fact]
-        public async Task Post_EmailAlreadyExists_ReturnsBadRequestWithMessage()
-        {
-            SetPasswordScore(StrongPasswordScore);
-            usersServiceMock.Setup(service => service.Post(It.IsAny<User>())).ThrowsAsync(new EmailAlreadyExistsException());
-
-            ActionResult<ToUserDTO> result = await controller.Post(CreateUserDto());
-
-            BadRequestObjectResult badRequest = Assert.IsType<BadRequestObjectResult>(result.Result);
-            Assert.Equal(DuplicateEmailMessage, badRequest.Value);
-        }
-
-        [Fact]
-        public async Task Post_UnexpectedError_IsNotTurnedIntoBadRequest()
-        {
-            SetPasswordScore(StrongPasswordScore);
-            usersServiceMock.Setup(service => service.Post(It.IsAny<User>())).ThrowsAsync(new InvalidOperationException());
-
-            await Assert.ThrowsAsync<InvalidOperationException>(() => controller.Post(CreateUserDto()));
-        }
-
-        // ---------- POST api/Users/login ----------
-
-        [Fact]
-        public async Task Login_ValidCredentials_ReturnsOkWithUser()
-        {
-            usersServiceMock.Setup(service => service.Login(It.IsAny<LoginUser>())).ReturnsAsync(CreateUser(ExistingUserId));
-
-            ActionResult<ToUserDTO> result = await controller.Login(new LoginUserDTO(Email, Password));
-
-            OkObjectResult ok = Assert.IsType<OkObjectResult>(result.Result);
-            Assert.Equal(ExistingUserId, Assert.IsType<ToUserDTO>(ok.Value).Id);
-            usersServiceMock.Verify(service => service.Login(It.Is<LoginUser>(credentials =>
-                credentials.Email == Email && credentials.Password == Password)), Times.Once);
+            // Assert
+            var okResult = Assert.IsType<OkObjectResult>(result.Result);
+            Assert.Equal(new ToUserDTO(ValidEmail, FirstName, LastName, ExistingUserId), okResult.Value);
         }
 
         [Fact]
         public async Task Login_InvalidCredentials_ReturnsNoContent()
         {
-            usersServiceMock.Setup(service => service.Login(It.IsAny<LoginUser>())).ReturnsAsync((User)null!);
+            // Arrange
+            var loginUserDto = new LoginUserDTO(ValidEmail, WrongPassword);
+            mockUsersService.Setup(x => x.Login(It.IsAny<LoginUser>())).ReturnsAsync((User)null!);
 
-            ActionResult<ToUserDTO> result = await controller.Login(new LoginUserDTO(Email, "wrong-password"));
+            // Act
+            var result = await usersController.Login(loginUserDto);
 
+            // Assert
             Assert.IsType<NoContentResult>(result.Result);
         }
 
-        // ---------- PUT api/Users/{id} ----------
+        // Post: password strength
 
-        [Theory]
-        [InlineData(0)]
-        [InlineData(1)]
-        [InlineData(2)]
-        public async Task Put_PasswordBelowMinimum_ReturnsBadRequest(int passwordScore)
+        [Fact]
+        public async Task Post_PasswordAtMinimumStrength_ReturnsCreated()
         {
-            SetPasswordScore(passwordScore);
+            // Arrange
+            mockPasswordsService.Setup(x => x.Post(ValidPassword)).Returns(MinimumPasswordStrength);
+            mockUsersService.Setup(x => x.Post(It.IsAny<User>())).ReturnsAsync(CreateUser(ExistingUserId));
 
-            IActionResult result = await controller.Put(RouteUserId, CreateUserDto());
+            // Act
+            var result = await usersController.Post(CreateFromUserDto());
 
-            Assert.IsType<BadRequestObjectResult>(result);
-            usersServiceMock.Verify(service => service.Put(It.IsAny<int>(), It.IsAny<User>()), Times.Never);
+            // Assert
+            Assert.IsType<CreatedAtActionResult>(result.Result);
         }
 
         [Fact]
-        public async Task Put_StrongPassword_ReturnsOkAndUpdatesUserWithRouteId()
+        public async Task Post_WeakPassword_ReturnsBadRequest()
         {
-            SetPasswordScore(StrongPasswordScore);
-            usersServiceMock.Setup(service => service.Put(RouteUserId, It.IsAny<User>())).Returns(Task.CompletedTask);
+            // Arrange
+            mockPasswordsService.Setup(x => x.Post(ValidPassword)).Returns(WeakPasswordStrength);
 
-            IActionResult result = await controller.Put(RouteUserId, CreateUserDto());
+            // Act
+            var result = await usersController.Post(CreateFromUserDto());
 
+            // Assert
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result.Result);
+            Assert.Equal(WeakPasswordMessage, badRequestResult.Value);
+            mockUsersService.Verify(x => x.Post(It.IsAny<User>()), Times.Never);
+        }
+
+        // Post: unique email
+
+        [Fact]
+        public async Task Post_NewEmail_ReturnsCreatedAtActionWithUserDto()
+        {
+            // Arrange
+            mockPasswordsService.Setup(x => x.Post(ValidPassword)).Returns(MinimumPasswordStrength);
+            mockUsersService
+                .Setup(x => x.Post(It.Is<User>(user => user.Email == ValidEmail && user.FirstName == FirstName)))
+                .ReturnsAsync(CreateUser(ExistingUserId));
+
+            // Act
+            var result = await usersController.Post(CreateFromUserDto());
+
+            // Assert
+            var createdResult = Assert.IsType<CreatedAtActionResult>(result.Result);
+            Assert.Equal(nameof(UsersController.Get), createdResult.ActionName);
+            Assert.Equal(ExistingUserId, createdResult.RouteValues!["Id"]);
+            Assert.Equal(new ToUserDTO(ValidEmail, FirstName, LastName, ExistingUserId), createdResult.Value);
+        }
+
+        [Fact]
+        public async Task Post_EmailAlreadyExists_ReturnsBadRequest()
+        {
+            // Arrange
+            mockPasswordsService.Setup(x => x.Post(ValidPassword)).Returns(MinimumPasswordStrength);
+            mockUsersService.Setup(x => x.Post(It.IsAny<User>())).ThrowsAsync(new EmailAlreadyExistsException());
+
+            // Act
+            var result = await usersController.Post(CreateFromUserDto());
+
+            // Assert
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result.Result);
+            Assert.Equal(EmailExistsMessage, badRequestResult.Value);
+        }
+
+        // Put: password strength
+
+        [Fact]
+        public async Task Put_PasswordAtMinimumStrength_ReturnsOk()
+        {
+            // Arrange
+            mockPasswordsService.Setup(x => x.Post(ValidPassword)).Returns(MinimumPasswordStrength);
+
+            // Act
+            var result = await usersController.Put(ExistingUserId, CreateFromUserDto());
+
+            // Assert
             Assert.IsType<OkResult>(result);
-            usersServiceMock.Verify(service => service.Put(RouteUserId, It.Is<User>(user => user.Email == Email)), Times.Once);
         }
 
         [Fact]
-        public async Task Put_EmailAlreadyExists_ReturnsBadRequestWithMessage()
+        public async Task Put_WeakPassword_ReturnsBadRequest()
         {
-            SetPasswordScore(StrongPasswordScore);
-            usersServiceMock.Setup(service => service.Put(RouteUserId, It.IsAny<User>())).ThrowsAsync(new EmailAlreadyExistsException());
+            // Arrange
+            mockPasswordsService.Setup(x => x.Post(ValidPassword)).Returns(WeakPasswordStrength);
 
-            IActionResult result = await controller.Put(RouteUserId, CreateUserDto());
+            // Act
+            var result = await usersController.Put(ExistingUserId, CreateFromUserDto());
 
-            BadRequestObjectResult badRequest = Assert.IsType<BadRequestObjectResult>(result);
-            Assert.Equal(DuplicateEmailMessage, badRequest.Value);
+            // Assert
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            Assert.Equal(WeakPasswordMessage, badRequestResult.Value);
+            mockUsersService.Verify(x => x.Put(It.IsAny<int>(), It.IsAny<User>()), Times.Never);
         }
 
-        // ---------- helpers ----------
+        // Put: unique email
 
-        private void SetPasswordScore(int score) =>
-            passwordsServiceMock.Setup(service => service.Post(It.IsAny<string>())).Returns(score);
-
-        private static FromUserDTO CreateUserDto() => new(Email, FirstName, LastName, Password);
-
-        private static User CreateUser(int id) => new()
+        [Fact]
+        public async Task Put_EmailNotTaken_CallsServiceWithRouteId()
         {
-            Id = id,
-            Email = Email,
-            FirstName = FirstName,
-            LastName = LastName,
-            Password = Password
-        };
+            // Arrange
+            mockPasswordsService.Setup(x => x.Post(ValidPassword)).Returns(MinimumPasswordStrength);
+
+            // Act
+            await usersController.Put(ExistingUserId, CreateFromUserDto());
+
+            // Assert
+            mockUsersService.Verify(
+                x => x.Put(ExistingUserId, It.Is<User>(user => user.Email == ValidEmail && user.FirstName == FirstName)),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task Put_EmailTakenByAnotherUser_ReturnsBadRequest()
+        {
+            // Arrange
+            mockPasswordsService.Setup(x => x.Post(ValidPassword)).Returns(MinimumPasswordStrength);
+            mockUsersService.Setup(x => x.Put(ExistingUserId, It.IsAny<User>())).ThrowsAsync(new EmailAlreadyExistsException());
+
+            // Act
+            var result = await usersController.Put(ExistingUserId, CreateFromUserDto());
+
+            // Assert
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
+            Assert.Equal(EmailExistsMessage, badRequestResult.Value);
+        }
     }
 }

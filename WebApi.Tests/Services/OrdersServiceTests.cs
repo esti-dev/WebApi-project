@@ -1,4 +1,5 @@
 using Entities;
+using Microsoft.EntityFrameworkCore;
 using Moq;
 using Repository;
 using Services;
@@ -8,63 +9,90 @@ namespace WebApi.Tests.Services
     public class OrdersServiceTests
     {
         private const int ExistingOrderId = 1;
-        private const int MissingOrderId = 99;
-
-        private readonly Mock<IOrdersRepository> ordersRepositoryMock = new();
-        private readonly OrdersService service;
-
-        public OrdersServiceTests()
-        {
-            service = new OrdersService(ordersRepositoryMock.Object);
-        }
-
-        // ---------- GetById ----------
-
-        [Fact]
-        public async Task GetById_OrderExists_ReturnsOrder()
-        {
-            Order order = CreateOrder(ExistingOrderId);
-            ordersRepositoryMock.Setup(repository => repository.GetById(ExistingOrderId)).ReturnsAsync(order);
-
-            Order result = await service.GetById(ExistingOrderId);
-
-            Assert.Same(order, result);
-        }
-
-        [Fact]
-        public async Task GetById_OrderNotFound_ReturnsNull()
-        {
-            ordersRepositoryMock.Setup(repository => repository.GetById(MissingOrderId)).ReturnsAsync((Order)null!);
-
-            Order result = await service.GetById(MissingOrderId);
-
-            Assert.Null(result);
-        }
-
-        // ---------- Post ----------
-
-        [Fact]
-        public async Task Post_ValidOrder_SavesAndReturnsOrder()
-        {
-            Order newOrder = CreateOrder(0);
-            Order savedOrder = CreateOrder(ExistingOrderId);
-            ordersRepositoryMock.Setup(repository => repository.Post(newOrder)).ReturnsAsync(savedOrder);
-
-            Order result = await service.Post(newOrder);
-
-            Assert.Same(savedOrder, result);
-            ordersRepositoryMock.Verify(repository => repository.Post(newOrder), Times.Once);
-        }
-
-        // ---------- helpers ----------
+        private const int NonExistingOrderId = 99;
+        private const int UserId = 1;
+        private const int ChairId = 1;
 
         private static Order CreateOrder(int id) => new()
         {
             Id = id,
-            Date = new DateOnly(2026, 12, 5),
-            OrderSum = 200m,
-            UserId = 1,
-            OrderItems = new List<OrderItem> { new() { ProductId = 1, Quantity = 2 } }
+            Date = new DateOnly(2026, 1, 1),
+            OrderSum = 200,
+            UserId = UserId,
+            OrderItems = { new OrderItem { ProductId = ChairId, Quantity = 2 } }
         };
+
+        // GetById
+
+        [Fact]
+        public async Task GetById_ExistingId_ReturnsOrder()
+        {
+            // Arrange
+            var order = CreateOrder(ExistingOrderId);
+
+            var mockOrdersRepository = new Mock<IOrdersRepository>();
+            mockOrdersRepository.Setup(x => x.GetById(ExistingOrderId)).ReturnsAsync(order);
+
+            var ordersService = new OrdersService(mockOrdersRepository.Object);
+
+            // Act
+            var result = await ordersService.GetById(ExistingOrderId);
+
+            // Assert
+            Assert.Equal(order, result);
+        }
+
+        [Fact]
+        public async Task GetById_NonExistingId_ReturnsNull()
+        {
+            // Arrange
+            var mockOrdersRepository = new Mock<IOrdersRepository>();
+            mockOrdersRepository.Setup(x => x.GetById(NonExistingOrderId)).ReturnsAsync((Order)null!);
+
+            var ordersService = new OrdersService(mockOrdersRepository.Object);
+
+            // Act
+            var result = await ordersService.GetById(NonExistingOrderId);
+
+            // Assert
+            Assert.Null(result);
+        }
+
+        // Post
+
+        [Fact]
+        public async Task Post_ValidOrder_ReturnsSavedOrder()
+        {
+            // Arrange
+            var order = CreateOrder(0);
+            var savedOrder = CreateOrder(ExistingOrderId);
+
+            var mockOrdersRepository = new Mock<IOrdersRepository>();
+            mockOrdersRepository.Setup(x => x.Post(order)).ReturnsAsync(savedOrder);
+
+            var ordersService = new OrdersService(mockOrdersRepository.Object);
+
+            // Act
+            var result = await ordersService.Post(order);
+
+            // Assert
+            Assert.Equal(savedOrder, result);
+            mockOrdersRepository.Verify(x => x.Post(order), Times.Once);
+        }
+
+        [Fact]
+        public async Task Post_RepositoryFails_ThrowsException()
+        {
+            // Arrange
+            var order = CreateOrder(0);
+
+            var mockOrdersRepository = new Mock<IOrdersRepository>();
+            mockOrdersRepository.Setup(x => x.Post(order)).ThrowsAsync(new DbUpdateException());
+
+            var ordersService = new OrdersService(mockOrdersRepository.Object);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<DbUpdateException>(() => ordersService.Post(order));
+        }
     }
 }

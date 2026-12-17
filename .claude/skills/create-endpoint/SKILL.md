@@ -12,7 +12,7 @@ This project is layered: `WebApi` (controllers, AutoMapper, DI) â†’ `Services` â
 Figure out the resource, the HTTP method, the route and what the endpoint should return. If any of this is unclear, ask.
 
 Then read what already exists for that resource before planning anything:
-- the entity in `Entities/` and its mapping in `Repository/storeDBContext.cs`
+- the entity in `Entities/` and its mapping in `Repositories/storeDBContext.cs`
 - `I<X>Repository` / `<X>Repository` and `I<X>Service` / `<X>Service`
 - the controller in `WebApi/Controllers/`
 - existing DTOs in `DTOs/` and the mappings in `WebApi/AutoMapping.cs`

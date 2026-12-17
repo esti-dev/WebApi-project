@@ -7,29 +7,44 @@ namespace WebApi.Tests.Services
 {
     public class CategoriesServiceTests
     {
-        private readonly Mock<ICategoriesRepository> categoriesRepositoryMock = new();
-        private readonly CategoriesService service;
-
-        public CategoriesServiceTests()
-        {
-            service = new CategoriesService(categoriesRepositoryMock.Object);
-        }
-
-        // ---------- Get ----------
+        // Get
 
         [Fact]
-        public async Task Get_CategoriesExist_ReturnsCategoriesFromRepository()
+        public async Task Get_CategoriesExist_ReturnsCategories()
         {
-            List<Category> categories =
-            [
-                new() { Id = 2, CategoryName = "run" },
-                new() { Id = 5, CategoryName = "swim" }
-            ];
-            categoriesRepositoryMock.Setup(repository => repository.Get()).ReturnsAsync(categories);
+            // Arrange
+            var categories = new List<Category>
+            {
+                new() { Id = 1, CategoryName = "Furniture" },
+                new() { Id = 2, CategoryName = "Kitchen" }
+            };
 
-            IEnumerable<Category> result = await service.Get();
+            var mockCategoriesRepository = new Mock<ICategoriesRepository>();
+            mockCategoriesRepository.Setup(x => x.Get()).ReturnsAsync(categories);
 
-            Assert.Same(categories, result);
+            var categoriesService = new CategoriesService(mockCategoriesRepository.Object);
+
+            // Act
+            var result = await categoriesService.Get();
+
+            // Assert
+            Assert.Equal(categories, result);
+        }
+
+        [Fact]
+        public async Task Get_NoCategories_ReturnsEmptyList()
+        {
+            // Arrange
+            var mockCategoriesRepository = new Mock<ICategoriesRepository>();
+            mockCategoriesRepository.Setup(x => x.Get()).ReturnsAsync(new List<Category>());
+
+            var categoriesService = new CategoriesService(mockCategoriesRepository.Object);
+
+            // Act
+            var result = await categoriesService.Get();
+
+            // Assert
+            Assert.Empty(result);
         }
     }
 }
