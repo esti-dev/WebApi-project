@@ -128,6 +128,36 @@ public partial class storeDBContext : DbContext
                 .HasColumnName("password");
         });
 
+        modelBuilder.Entity<Rating>(entity =>
+        {
+            entity.ToTable("Ratings");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+
+            entity.Property(e => e.Host)
+                .HasColumnName("host")
+                .HasMaxLength(50);
+
+            entity.Property(e => e.Method)
+                .HasColumnName("method")
+                .HasMaxLength(10)
+                .IsFixedLength();
+
+            entity.Property(e => e.Path)
+                .HasColumnName("path")
+                .HasMaxLength(50);
+
+            entity.Property(e => e.RecordDate)
+             .HasColumnName("record_date")
+             .HasColumnType("datetime");
+
+            entity.Property(e => e.Referer)
+                .HasColumnName("referer")
+                .HasMaxLength(100);
+
+            entity.Property(e => e.UserAgent).HasColumnName("user_agent");
+        });
+
         OnModelCreatingPartial(modelBuilder);
     }
 
