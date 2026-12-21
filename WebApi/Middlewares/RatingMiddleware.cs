@@ -6,7 +6,7 @@ using Entities;
 using System.Threading.Tasks;
 using Zxcvbn;
 
-namespace WebApi
+namespace WebApi.Middlewares
 {
     // You may need to install the Microsoft.AspNetCore.Http.Abstractions package into your project
     public class RatingMiddleware

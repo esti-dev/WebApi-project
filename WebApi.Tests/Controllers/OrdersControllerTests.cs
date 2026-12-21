@@ -29,7 +29,7 @@ namespace WebApi.Tests.Controllers
 
         public OrdersControllerTests()
         {
-            ordersController = new OrdersController(mockOrdersService.Object, Mock.Of<IProductsService>(), MapperFactory.Create());
+            ordersController = new OrdersController(mockOrdersService.Object, MapperFactory.Create());
         }
 
         // An order of 2 Chairs and 3 Cups, with the products loaded, as the repository returns it
@@ -125,6 +125,23 @@ namespace WebApi.Tests.Controllers
 
             // Act & Assert
             await Assert.ThrowsAsync<DbUpdateException>(() => ordersController.Post(CreateFromOrderDto()));
+        }
+
+        // Post: the order sum must match the product prices
+
+        [Fact]
+        public async Task Post_SumDoesNotMatch_ReturnsBadRequest()
+        {
+            // Arrange
+            var orderSumMismatchException = new OrderSumMismatchException();
+            mockOrdersService.Setup(x => x.Post(It.IsAny<Order>())).ThrowsAsync(orderSumMismatchException);
+
+            // Act
+            var result = await ordersController.Post(CreateFromOrderDto());
+
+            // Assert
+            var badRequestResult = Assert.IsType<BadRequestObjectResult>(result.Result);
+            Assert.Equal(orderSumMismatchException.Message, badRequestResult.Value);
         }
     }
 }

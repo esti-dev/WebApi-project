@@ -779,4 +779,3 @@ C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\ne
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\lrnd1gjtep-{0}-598yh9vgsj-598yh9vgsj.gz
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\d5l146bfwv-{0}-j1ysqm8v3j-j1ysqm8v3j.gz
 C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\compressed\wf596w4qu7-{0}-s4lgjzma9z-s4lgjzma9z.gz
-C:\Users\User\Desktop\API\firstProject\web-api-first-project\WebApi\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

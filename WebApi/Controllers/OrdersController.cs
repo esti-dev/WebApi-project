@@ -13,13 +13,11 @@ namespace WebApi.Controllers
     public class OrdersController : ControllerBase
     {
         IOrdersService orderService;
-        IProductsService productsService;
         IMapper mapper;
 
-        public OrdersController(IOrdersService orderService, IProductsService productsService, IMapper mapper)
+        public OrdersController(IOrdersService orderService, IMapper mapper)
         {
             this.orderService = orderService;
-            this.productsService = productsService;
             this.mapper = mapper;
         }
 
@@ -39,15 +37,16 @@ namespace WebApi.Controllers
         [HttpPost]
         public async Task<ActionResult<ToOrderDTO>> Post([FromBody] FromOrderDTO orderDto)
         {
-            //decimal orderSum = 0;
-
-            //foreach (OrderItem orderItem in order.OrderItems)
-            //{
-            //    orderSum += orderItem.Quantity * (await productsService.GetById(orderItem.ProductId)).Price;
-            //}
-            //order.OrderSum = orderSum;
-            Order order = await orderService.Post(mapper.Map<Order>(orderDto));
-            return CreatedAtAction(nameof(Get), new { Id = order.Id }, mapper.Map<ToOrderDTO>(order));
+            try
+            {
+                Order order = await orderService.Post(mapper.Map<Order>(orderDto));
+                return CreatedAtAction(nameof(Get), new { Id = order.Id }, mapper.Map<ToOrderDTO>(order));
+            }
+            catch (OrderSumMismatchException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            
         }
     }
 }
