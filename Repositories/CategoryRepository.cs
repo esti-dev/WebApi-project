@@ -8,6 +8,7 @@ namespace Repository
 {
     public class CategoryRepository : ICategoriesRepository
     {
+        //In C#, types are written in PascalCase: StoreDbContext
         storeDBContext storeDBContext;
 
         public CategoryRepository(storeDBContext storeDBContext)
