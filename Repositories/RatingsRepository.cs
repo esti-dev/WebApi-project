@@ -11,11 +11,9 @@ namespace Repository
 {
     public class RatingsRepository : IRatingsRepository
     {
-        storeDBContext storeDBContext;
         IConfiguration configuration;
-        public RatingsRepository(storeDBContext storeDBContext, IConfiguration configuration)
+        public RatingsRepository(IConfiguration configuration)
         {
-            this.storeDBContext = storeDBContext;
             this.configuration = configuration;
         }
         public async Task Insert(Rating rating)
@@ -34,9 +32,9 @@ namespace Repository
                 cmd.Parameters.Add("@user_agent", SqlDbType.NVarChar, -1).Value = rating.UserAgent;
                 cmd.Parameters.Add("@record_date", SqlDbType.DateTime).Value = rating.RecordDate;
 
-                cn.Open();
-                cmd.ExecuteNonQuery();
-                cn.Close();
+                await cn.OpenAsync();
+                await cmd.ExecuteNonQueryAsync();
+                await cn.CloseAsync();
             }
         }
     }
